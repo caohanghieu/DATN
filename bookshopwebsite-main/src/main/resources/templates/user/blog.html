@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><title>Bài viết - Ann Book Store</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+    <div class="mn-page-header"><div class="container"><h1>Bài viết</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Bài viết</span></div></div></div>
+    <section class="mn-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-9 col-12">
+                    <div style="display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 24px;">
+                        <div class="mn-card mn-blog-card" th:each="blog : ${blogList}">
+                            <div class="mn-blog-thumb"><a th:href="@{/blogs/get/__${blog.id}__}"><img th:src="${blog.thumbnail}" alt="blog images"></a></div>
+                            <div class="mn-blog-body">
+                                <div class="mn-blog-meta"><span th:text="${blog.user.getFullName()}"></span> · <span th:text="${#dates.format(blog.createdAt, 'dd-MM-yyyy')}"></span></div>
+                                <h4 class="mn-blog-title"><a th:href="@{/blogs/get/__${blog.id}__}" th:text="${blog.title}" style="color: var(--text-primary);"></a></h4>
+                                <p class="mn-blog-excerpt" th:text="${blog.summary}"></p>
+                                <a th:href="@{/blogs/get/__${blog.id}__}" class="mn-btn mn-btn-outline mn-btn-sm" style="margin-top: 12px;">Đọc thêm</a>
+                            </div>
+                        </div>
+                    </div>
+                    <ul class="mn-pagination" th:if="${totalPages > 1}">
+                        <li th:class="${pageNumber == currentPage+1 ? 'active' : ''}" th:each="pageNumber : ${#numbers.sequence(1, totalPages)}">
+                            <a th:href="@{/blogs(page=${pageNumber})}" th:text="${pageNumber}">1</a>
+                        </li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-12" style="margin-top: 20px;">
+                    <div class="mn-sidebar">
+                        <div class="mn-sidebar-card">
+                            <h4>Bài viết gần đây</h4>
+                            <div th:each="recentBlog : ${top6RecentBlogList}" style="display: flex; gap: 12px; margin-bottom: 16px; align-items: center;">
+                                <a th:href="@{/blogs/get/__${recentBlog.id}__}"><img th:src="${recentBlog.thumbnail}" alt="" style="width:60px; height:60px; object-fit:cover; border-radius:8px;"></a>
+                                <div>
+                                    <h5 style="font-size: 13px; margin: 0;"><a th:href="@{/blogs/get/__${recentBlog.id}__}" th:text="${recentBlog.title}" style="color: var(--text-primary);"></a></h5>
+                                    <p style="font-size: 12px; color: var(--text-muted); margin: 4px 0 0;" th:text="${#dates.format(recentBlog.getCreatedAt(), 'dd-MM-yyyy')}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+</body>
+</html>

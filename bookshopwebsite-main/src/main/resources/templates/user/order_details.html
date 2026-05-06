@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><title>Chi tiết đơn hàng</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+    <div class="mn-page-header"><div class="container"><h1>Chi tiết đơn hàng</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><a th:href="@{/orders}">Đơn hàng</a><span>/</span><span>Chi tiết</span></div></div></div>
+
+    <section class="mn-section">
+        <div class="container">
+            <!-- Order Info Cards -->
+            <div class="row" style="margin-bottom: 32px;">
+                <div class="col-md-6" style="margin-bottom: 16px;">
+                    <div class="mn-card" style="padding: 24px; height: 100%;">
+                        <h4 style="font-size: 16px; color: var(--accent); margin-bottom: 16px;">Thông tin khách hàng</h4>
+                        <p style="margin:6px 0; font-size:14px;"><strong>Mã đơn:</strong> <span style="color: var(--danger);" th:text="${order.code == null ? order.id : order.code}"></span></p>
+                        <p style="margin:6px 0; font-size:14px;"><strong>Người nhận:</strong> <span th:text="${order.reciever}"></span></p>
+                        <p style="margin:6px 0; font-size:14px;"><strong>SĐT:</strong> <span th:text="${order.phoneNumber}"></span></p>
+                        <p style="margin:6px 0; font-size:14px;"><strong>Địa chỉ:</strong> <span th:text="${order.shippingAddress}"></span></p>
+                    </div>
+                </div>
+                <div class="col-md-6" style="margin-bottom: 16px;">
+                    <div class="mn-card" style="padding: 24px; height: 100%;">
+                        <h4 style="font-size: 16px; color: var(--accent); margin-bottom: 16px;">Thông tin đơn hàng</h4>
+                        <p style="margin:6px 0; font-size:14px;"><strong>Ngày đặt:</strong> <span th:text="${order.createdAt != null ? #dates.format(order.createdAt, 'HH:mm - dd/MM/yyyy') : ''}"></span></p>
+                        <p style="margin:6px 0; font-size:14px;"><strong>Thanh toán:</strong> <span th:text="${order.paymentMethod}"></span></p>
+                        <p style="margin:6px 0; font-size:14px;"><strong>Tổng tiền:</strong> <span style="color: var(--accent); font-weight: 700;" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></span></p>
+                        <p style="margin:6px 0; font-size:14px;"><strong>Trạng thái:</strong>
+                            <span class="mn-badge" th:classappend="${order.status == 'PENDING' ? 'mn-badge-warning' : (order.status == 'DELIVERING' ? 'mn-badge-info' : (order.status == 'RECEIVED' ? 'mn-badge-success' : 'mn-badge-danger'))}" th:text="${order.status}"></span>
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div style="display: flex; gap: 12px; flex-wrap: wrap; margin-bottom: 32px;">
+                <button type="button" class="mn-btn mn-btn-info mn-btn-sm" onclick="$('#invoiceModal').modal('show')"><i class="fa fa-eye"></i> Xem hoá đơn</button>
+                <button type="button" class="mn-btn mn-btn-danger mn-btn-sm" onclick="downloadPDF()"><i class="fa fa-file-pdf-o"></i> Tải PDF</button>
+                <a th:href="@{/orders/export-excel/__${order.id}__}" class="mn-btn mn-btn-success mn-btn-sm"><i class="fa fa-file-excel-o"></i> Xuất Excel</a>
+                <a class="mn-btn mn-btn-warning mn-btn-sm" th:href="@{/orders/cancel/__${order.id}__}" th:if="${order.getStatus() == 'PENDING' || order.getStatus() == 'PROCESSING'}"><i class="fa fa-times"></i> Huỷ đơn</a>
+                <a class="mn-btn mn-btn-success mn-btn-sm" th:href="@{/orders/received/__${order.id}__}" th:if="${order.getStatus() == 'DELIVERING'}"><i class="fa fa-check"></i> Đã nhận</a>
+            </div>
+
+            <!-- Order Items Table -->
+            <div class="mn-table-wrap">
+                <table>
+                    <thead><tr><th>Sản phẩm</th><th>Tên</th><th>Đơn giá</th><th>Số lượng</th><th>Thành tiền</th></tr></thead>
+                    <tbody>
+                        <tr th:each="item : ${ordersDetails}">
+                            <td><img th:src="${item.getBook().coverImage}" alt="" style="max-width:70px; border-radius:6px;"/></td>
+                            <td style="font-weight:600;" th:text="${item.getBook().title}"></td>
+                            <td style="color: var(--accent);" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                            <td th:text="${item.quantity}"></td>
+                            <td style="color: var(--accent); font-weight:700;" th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+
+    <!-- Invoice Modal (kept with inline styles for PDF) -->
+    <div class="modal fade" id="invoiceModal" tabindex="-1" role="dialog" aria-labelledby="invoiceModalLabel" aria-hidden="true">
+      <div class="modal-dialog modal-lg" role="document">
+        <div class="modal-content" style="background: var(--bg-secondary); color: var(--text-primary);">
+          <div class="modal-header" style="border-bottom: 1px solid var(--border);">
+            <h5 class="modal-title font-weight-bold" id="invoiceModalLabel">Hoá Đơn Mua Hàng</h5>
+            <button type="button" class="close" data-dismiss="modal" aria-label="Close" style="color: var(--text-primary);"><span aria-hidden="true">&times;</span></button>
+          </div>
+          <div class="modal-body p-4">
+            <div id="invoice-template" style="padding: 40px; background-color: #fff; color: #333; font-family: 'Roboto', Arial, sans-serif; box-shadow: 0 0 10px rgba(0,0,0,0.1); border-radius: 8px;">
+                <div style="width: 100%; border-bottom: 2px solid #333; padding-bottom: 20px; margin-bottom: 30px; overflow: hidden;">
+                    <div style="float: left; width: 50%;"><h2 style="color: #d32f2f; font-weight: 800; margin: 0; font-size: 28px;">ANNBOOKS</h2><p style="margin: 5px 0 0; font-size: 14px; color: #555;">Hệ thống bán sách trực tuyến hàng đầu</p></div>
+                    <div style="float: right; width: 50%; text-align: right;"><h3 style="margin: 0; color: #333; font-size: 24px; text-transform: uppercase;">Hoá Đơn</h3><p style="margin: 8px 0 0; font-size: 15px; color: #555;">Mã đơn: <strong th:text="${order.code != null ? order.code : order.id}"></strong></p></div>
+                </div><div style="clear: both;"></div>
+                <div style="width: 100%; margin-bottom: 40px; overflow: hidden;">
+                    <div style="float: left; width: 48%; background: #f9f9f9; padding: 15px; border-radius: 5px; border-left: 4px solid #d32f2f; box-sizing: border-box;">
+                        <h5 style="color: #333; font-size: 16px; margin-top: 0; margin-bottom: 12px; font-weight: bold;">THÔNG TIN KHÁCH HÀNG</h5>
+                        <p style="margin: 6px 0; font-size: 14px; color: #444;"><strong>Người nhận:</strong> <span th:text="${order.reciever}"></span></p>
+                        <p style="margin: 6px 0; font-size: 14px; color: #444;"><strong>Điện thoại:</strong> <span th:text="${order.phoneNumber}"></span></p>
+                        <p style="margin: 6px 0; font-size: 14px; color: #444;"><strong>Địa chỉ:</strong> <span th:text="${order.shippingAddress}"></span></p>
+                    </div>
+                    <div style="float: right; width: 48%; background: #f9f9f9; padding: 15px; border-radius: 5px; border-left: 4px solid #d32f2f; box-sizing: border-box;">
+                        <h5 style="color: #333; font-size: 16px; margin-top: 0; margin-bottom: 12px; font-weight: bold;">THÔNG TIN ĐƠN HÀNG</h5>
+                        <p style="margin: 6px 0; font-size: 14px; color: #444;"><strong>Ngày đặt:</strong> <span th:text="${order.createdAt != null ? #dates.format(order.createdAt, 'HH:mm - dd/MM/yyyy') : ''}"></span></p>
+                        <p style="margin: 6px 0; font-size: 14px; color: #444;"><strong>Thanh toán:</strong> <span th:text="${order.paymentMethod}"></span></p>
+                        <p style="margin: 6px 0; font-size: 14px; color: #444;"><strong>Trạng thái:</strong> <span th:text="${order.status}"></span></p>
+                    </div>
+                </div><div style="clear: both;"></div>
+                <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+                    <thead><tr style="background-color: #333; color: #fff;">
+                        <th style="padding: 12px 10px; text-align: center; font-size: 14px; border: 1px solid #333;">STT</th>
+                        <th style="padding: 12px 10px; text-align: left; font-size: 14px; border: 1px solid #333;">Sản phẩm</th>
+                        <th style="padding: 12px 10px; text-align: center; font-size: 14px; border: 1px solid #333;">SL</th>
+                        <th style="padding: 12px 10px; text-align: right; font-size: 14px; border: 1px solid #333;">Đơn giá</th>
+                        <th style="padding: 12px 10px; text-align: right; font-size: 14px; border: 1px solid #333;">Thành tiền</th>
+                    </tr></thead>
+                    <tbody><tr th:each="item, iterStat : ${ordersDetails}">
+                        <td style="padding: 12px 10px; text-align: center; border: 1px solid #ddd; font-size: 14px;" th:text="${iterStat.count}"></td>
+                        <td style="padding: 12px 10px; border: 1px solid #ddd; font-size: 14px; font-weight: bold;" th:text="${item.getBook().title}"></td>
+                        <td style="padding: 12px 10px; text-align: center; border: 1px solid #ddd; font-size: 14px;" th:text="${item.quantity}"></td>
+                        <td style="padding: 12px 10px; text-align: right; border: 1px solid #ddd; font-size: 14px;" th:text="${#numbers.formatDecimal(item.price, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                        <td style="padding: 12px 10px; text-align: right; border: 1px solid #ddd; color: #d32f2f; font-weight: bold;" th:text="${#numbers.formatDecimal(item.price * item.quantity, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></td>
+                    </tr></tbody>
+                </table>
+                <div style="width: 100%; margin-top: 20px; overflow: hidden;"><div style="float: right; width: 350px;"><div style="padding: 15px 0; border-top: 2px solid #333; border-bottom: 2px solid #333; overflow: hidden;"><strong style="float: left; font-size: 18px;">TỔNG CỘNG:</strong><strong style="float: right; font-size: 22px; color: #d32f2f;" th:text="${#numbers.formatDecimal(order.totalPrice, 0, 'COMMA', 0, 'POINT')} + ' ₫'"></strong></div></div></div><div style="clear: both;"></div>
+                <div style="text-align: center; margin-top: 50px; padding-top: 20px; border-top: 1px dashed #ccc; color: #666; font-size: 14px;"><p style="margin: 0; font-style: italic;">Cảm ơn quý khách đã mua hàng tại AnnBooks!</p><p style="margin: 5px 0 0; font-style: italic;">Mọi thắc mắc xin vui lòng liên hệ hotline: 1900 xxxx</p></div>
+            </div>
+          </div>
+          <div class="modal-footer" style="border-top: 1px solid var(--border);">
+            <button type="button" class="mn-btn mn-btn-outline mn-btn-sm" data-dismiss="modal">Đóng</button>
+            <button type="button" class="mn-btn mn-btn-danger mn-btn-sm" onclick="downloadPDF()"><i class="fa fa-download"></i> Tải PDF</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.12.9/umd/popper.min.js"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+<script>
+    function downloadPDF() {
+        var element = document.getElementById('invoice-template');
+        var opt = { margin: 0.5, filename: 'HoaDon.pdf', image: { type: 'jpeg', quality: 0.98 }, html2canvas: { scale: 2 }, jsPDF: { unit: 'in', format: 'letter', orientation: 'portrait' } };
+        html2pdf().set(opt).from(element).save();
+    }
+</script>
+</body>
+</html>

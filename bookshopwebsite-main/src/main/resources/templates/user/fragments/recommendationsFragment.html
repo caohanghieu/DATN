@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<!-- For You Recommendations Fragment -->
+<div th:fragment="forYouRecommendations">
+    <section class="mn-section">
+        <div class="container">
+            <div class="mn-section-header">
+                <h2>Đề xuất <span>cho bạn</span></h2>
+                <p>Dựa trên sở thích và lịch sử tương tác của bạn</p>
+            </div>
+            <div class="mn-product-grid">
+                <th:block th:each="book : ${recommendedBooks}">
+                    <div th:replace="~{user/fragments/productCard :: card(book=${book})}"></div>
+                </th:block>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

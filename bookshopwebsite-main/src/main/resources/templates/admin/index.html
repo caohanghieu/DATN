@@ -1,0 +1,740 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
+    <meta content="" name="description"/>
+    <meta content="" name="author"/>
+    <title>Dashboard - SB Admin</title>
+    <link rel="stylesheet" th:href="@{/css/admin/admin.bootstrap.min.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin/styles.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin/admin-custom.css}"/>
+    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
+    <script crossorigin="anonymous" th:src="@{/js/admin/fontawesome-all.js}"></script>
+    <style>
+
+        .select-container {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            width: 100%;
+            align-content: center !important;
+        }
+
+        h3 {
+            margin: 0;
+            text-align: left; /* Đảm bảo tiêu đề h3 nằm bên trái */
+            align-items: center;
+        }
+
+        .select-label {
+            display: block;
+            margin-bottom: 10px;
+            font-size: 18px;
+            color: #333;
+        }
+
+        .custom-select-wrapper {
+            position: relative;
+            display: flex;
+            width: 300px;
+            align-content: center;
+        }
+
+        .monthSelect {
+            width: 100%;
+            padding: 12px 20px;
+            font-size: 16px;
+            border: 2px solid #ddd;
+            border-radius: 25px;
+            background-color: #fff;
+            appearance: none;
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            background-image: url('data:image/svg+xml;charset=US-ASCII,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 4 5"><path fill="%23333" d="M2 0L0 2h4z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 10px center;
+            background-size: 10px;
+            outline: none;
+            transition: border-color 0.3s ease, box-shadow 0.3s ease, background-color 0.3s ease;
+        }
+
+        .monthSelect:hover {
+            border-color: #bbb;
+        }
+
+        .monthSelect:focus {
+            border-color: #007BFF;
+            box-shadow: 0 0 10px rgba(0, 123, 255, 0.2);
+        }
+
+        .monthSelect:disabled {
+            background-color: #f9f9f9;
+            border-color: #ddd;
+            color: #aaa;
+        }
+
+
+    </style>
+</head>
+
+
+<body class="sb-nav-fixed">
+<!-- Copy tu day-->
+<div th:replace="admin/fragments/header :: header_nav"></div>
+<div id="layoutSidenav">
+    <div th:replace="admin/fragments/side_navbar :: side_navbar"></div>
+    <!-- Copy den day-->
+    <div id="layoutSidenav_content">
+        <main>
+            <div class="container-fluid px-4">
+                <h1 class="mt-4">Xin chào, <span class="" th:text="${currentUser.fullName}"></span></h1>
+                <ol class="breadcrumb mb-4">
+                    <li class="breadcrumb-item active">Dashboard</li>
+                </ol>
+                <div class="row mb-4">
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card bg-primary text-white mb-4">
+                            <div class="card-body">Tổng số đơn hàng </div>
+                            <div class="card-footer d-flex align-items-center justify-content-between"
+                                 th:text="${numberOfOrders}">
+
+                                <div class="small text-white">
+                                    <i class="fas fa-angle-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card bg-warning text-white mb-4">
+                            <div class="card-body">Số người dùng</div>
+                            <div class="card-footer d-flex align-items-center justify-content-between"
+                                 th:text="${numberOfUsers}">
+
+                                <div class="small text-white">
+                                    <i class="fas fa-angle-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card bg-success text-white mb-4">
+                            <div class="card-body">Tổng doanh thu</div>
+                            <div
+                                    class="card-footer d-flex align-items-center justify-content-between"
+                                    th:text="${#numbers.formatDecimal(__${(totalRevenue)}__, 0, 'POINT', 0, 'POINT')} + ' VND'">
+
+                                <div class="small text-white">
+                                    <i class="fas fa-angle-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="col-xl-3 col-md-6">
+                        <div class="card bg-danger text-white mb-4">
+                            <div class="card-body">Số sản phẩm</div>
+                            <div class="card-footer d-flex align-items-center justify-content-between"
+                                 th:text="${numberOfBooks}">
+
+                                <div class="small text-white">
+                                    <i class="fas fa-angle-right"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card mb-4 mt-4">
+                    <div class="card-header bg-dark text-white">
+                        <h4 class="mb-0">Báo Cáo Doanh Thu và Lượt Bán</h4>
+                    </div>
+                    <div class="card-body">
+                        <div class="row mb-3">
+                            <div class="col-md-4">
+                                <label for="filterYear" class="form-label">Chọn năm</label>
+                                <select class="form-select monthSelect" id="filterYear">
+                                    <!-- Options generated by JS -->
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="filterMonth" class="form-label">Chọn tháng</label>
+                                <select class="form-select monthSelect" id="filterMonth">
+                                    <option value="">-- Tất cả --</option>
+                                    <!-- Options generated by JS -->
+                                </select>
+                            </div>
+                            <div class="col-md-4">
+                                <label for="filterWeek" class="form-label">Chọn tuần</label>
+                                <select class="form-select monthSelect" id="filterWeek" disabled>
+                                    <option value="">-- Tất cả --</option>
+                                    <option value="1">Tuần 1</option>
+                                    <option value="2">Tuần 2</option>
+                                    <option value="3">Tuần 3</option>
+                                    <option value="4">Tuần 4</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="row">
+                            <div class="col-lg-6">
+                                <h5 class="text-center mt-3">Biểu đồ doanh thu</h5>
+                                <canvas id="revenueTimeChart" height="300"></canvas>
+                            </div>
+                            <div class="col-lg-6">
+                                <h5 class="text-center mt-3">Biểu đồ lượt bán</h5>
+                                <canvas id="salesVolumeTimeChart" height="300"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="select-container">
+                    <h3 class="mt-2 mb-2">Top 10 người dùng mua hàng nhiều nhất trong tháng</h3>
+
+                    <div class="custom-select-wrapper">
+                        <label for="monthSelect"></label>
+                        <select class="monthSelect" id="monthSelect">
+                        </select>
+                    </div>
+
+                </div>
+
+                <div class="card mb-5 mt-4">
+                    <canvas height="400" id="barUserChart" style="max-height: 400px;" width="400"></canvas>
+                </div>
+
+                <div class="select-container">
+                    <h3 class="mt-2 mb-2">Doanh thu từng tháng trong năm </h3>
+                    <div class="custom-select-wrapper">
+                        <label for="monthSelect2"></label>
+                        <select class="monthSelect" id="monthSelect2">
+                        </select>
+                    </div>
+
+
+
+                </div>
+
+                <div class="card mb-5 mt-4">
+                    <canvas height="400" id="pieCategoryChart" style="max-height: 400px;" width="400"></canvas>
+                </div>
+
+
+                <div class="card mb-4">
+                    <div class="card-header">
+                        <i class="fas fa-table me-1"></i> Các đơn hàng gần đây
+                    </div>
+                    <div class="card-body">
+                        <button class="btn btn-primary" th:onclick="'exportOrderHtml()'">Xuất file HTML</button>
+                        <button class="btn  btn-danger" th:onclick="'exportOrderPdf()'">Xuất file PDF</button>
+                        <button class="btn btn-success" th:onclick="'exportOrderExcel()'">Xuất file Excel</button>
+                        <div class="card-body">
+                            <table class="table table-striped table-hover table-bordered ">
+                                <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Mã đơn hàng</th>
+                                    <th>Người nhận</th>
+                                    <th>Số điện thoại</th>
+                                    <th>Email</th>
+                                    <th>Ngày tạo</th>
+                                    <th>Tổng giá</th>
+                                    <th>Trạng thái</th>
+                                    <th>PTTT</th>
+
+                                    <th>Hành động</th>
+                                </tr>
+                                </thead>
+                                <tbody>
+                                <tr th:each="order : ${orders}">
+                                    <td th:text="${order.id}"></td>
+                                    <td th:text="${order.code == null ? '' : order.code}"></td>
+                                    <td th:text="${order.reciever}"></td>
+                                    <td th:text="${order.phoneNumber}"></td>
+                                    <td th:text="${order.emailAddress}"></td>
+                                    <td th:text="${#dates.format(order.createdAt, 'yyyy-MM-dd HH:mm:ss')}"></td>
+                                    <td
+                                            th:text="${#numbers.formatDecimal(__${(order.totalPrice)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"
+                                    ></td>
+                                    <td th:text="${order.status}"></td>
+                                    <td th:text="${order.paymentMethod}"></td>
+                                    <td><a class="text text-primary"
+                                           th:href="@{/admin/orders_management/details/__${order.id}__}">Chi tiết</a>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </main>
+        <div th:replace="admin/fragments/footer :: footer"></div>
+    </div>
+</div>
+<script crossorigin="anonymous" th:src="@{/js/admin/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/admin/scripts.js}"></script>
+<script crossorigin="anonymous" th:src="@{/js/admin/chart.js}"></script>
+<script crossorigin="anonymous" th:src="@{/js/admin/simple-datatables.min.js}"></script>
+<script th:src="@{/js/admin/datatables-simple-demo.js}"></script>
+
+<script th:inline="javascript">
+
+    function exportBookHtml(){
+        var selectedMonth = $('#monthSelect').val();
+        const url = `/admin/export/book/${selectedMonth}/html`;
+        $.ajax({
+            url: url,
+            method: 'GET',
+            data: {month: selectedMonth},
+            success: function (res) {
+                alert(res);
+            },
+            error: function (error) {
+                console.log("Error:", error);
+            }})
+    }
+
+    function exportBookPdf(){
+        var selectedMonth = $('#monthSelect').val();
+        const url = `/admin/export/book/${selectedMonth}/pdf`;
+        $.ajax({
+            url: url,
+            method: 'GET',
+            data: {month: selectedMonth},
+            success: function (res) {
+                alert(res);
+            },
+            error: function (error) {
+                console.log("Error:", error);
+            }})
+    }
+
+    function exportOrderExcel(){
+        const url = `/admin/export/order/excel`;
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function (res) {
+                alert(res);
+            },
+            error: function (error) {
+                console.log("Error:", error);
+            }})
+    }
+
+    function exportCategoryPdf(){
+        var selectedMonth = $('#monthSelect').val();
+        const url = `/admin/export/category/${selectedMonth}/pdf`;
+        $.ajax({
+            url: url,
+            method: 'GET',
+            data: {month: selectedMonth},
+            success: function (res) {
+                alert(res);
+            },
+            error: function (error) {
+                console.log("Error:", error);
+            }})
+    }
+
+    function exportCategoryHtml(){
+        var selectedMonth = $('#monthSelect').val();
+        const url = `/admin/export/category/${selectedMonth}/html`;
+        $.ajax({
+            url: url,
+            method: 'GET',
+            data: {month: selectedMonth},
+            success: function (res) {
+                alert(res);
+            },
+            error: function (error) {
+                console.log("Error:", error);
+            }})
+    }
+
+    function exportOrderPdf(){
+        const url = `/admin/export/order/pdf`;
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function (res) {
+                alert(res);
+            },
+            error: function (error) {
+                console.log("Error:", error);
+            }})
+    }
+
+    function exportOrderHtml(){
+        const url = `/admin/export/order/html`;
+        $.ajax({
+            url: url,
+            method: 'GET',
+            success: function (res) {
+                alert(res);
+            },
+            error: function (error) {
+                console.log("Error:", error);
+            }})
+    }
+
+    $(document).ready(function () {
+        // Lấy tháng hiện tại
+        var currentMonth = new Date().getMonth() + 1; // getMonth() trả về giá trị từ 0-11
+
+        var currentYear = new Date().getFullYear() + 1; // getMonth() trả về giá trị từ 0-11
+
+        // Tạo các tùy chọn cho select dựa trên tháng hiện tại
+        for (var month = 1; month <= currentMonth; month++) {
+            $('#monthSelect').append(new Option("Tháng " + month, month));
+
+        }
+
+        for (var year = 2010; year <= currentYear; year++){
+            $('#monthSelect2').append(new Option("Năm " + year, year));
+        }
+
+
+        $('#monthSelect').val(currentMonth);
+        $('#monthSelect2').val(currentYear);
+
+        fetchData(currentMonth);
+        fetchRevenueByMonthData(currentMonth);
+
+
+        $('#monthSelect').change(function () {
+            var selectedMonth = $('#monthSelect').val();
+            fetchData(selectedMonth);
+        });
+
+        $('#monthSelect2').change(function () {
+            var selectedYear = $('#monthSelect2').val();
+            fetchRevenueByMonthData(selectedYear);
+        });
+
+        function fetchData(selectedMonth) {
+            var currentYearForTopUser = $('#monthSelect2').val() || new Date().getFullYear();
+            const url = `/admin/chart/top-10-users-by-month`;
+            $.ajax({
+                url: url,
+                method: 'GET',
+                contentType: "application/json",
+                data: {month: selectedMonth, year: currentYearForTopUser},
+                success: function (res) {
+
+                    var labels = [];
+                    var revenues = [];
+
+                    res.forEach(function (item) {
+                        labels.push(item.label);
+                        revenues.push(item.value);
+                    });
+
+                    updateChart(labels, revenues);
+                },
+                error: function (error) {
+                    console.log("Error:", error);
+                }
+            });
+        }
+
+        function fetchRevenueByMonthData(selectedYear) {
+            const url = `/api/v1/get-revenue/monthly-revenue-by-year/${selectedYear}`;
+            $.ajax({
+                url: url,
+                method: 'GET',
+                contentType: "application/json",
+                data: {selectedYear: selectedYear},
+                success: function (res) {
+
+                    var labels = [];
+                    var revenues = [];
+
+                    res.data.forEach(function (item) {
+                        labels.push(item.month);
+                        revenues.push(item.revenue);
+                    });
+
+                    console.log(res.data);
+
+                    // alert(labels);
+
+                    // Giả sử response là một object chứa dữ liệu doanh thu
+                    // alert(revenues);
+                    updatePieChart(labels, revenues);
+                },
+                error: function (error) {
+                    console.log("Error:", error);
+                }
+            });
+        }
+
+        function updateChart(labels, data) {
+            var ctx = document.getElementById('barUserChart').getContext('2d');
+            if (window.myBarChart) {
+                window.myBarChart.destroy();
+            }
+            window.myBarChart = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: data,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.2)',
+                            'rgba(54, 162, 235, 0.2)',
+                            'rgba(255, 206, 86, 0.2)',
+                            'rgba(75, 192, 192, 0.2)',
+                            'rgba(153, 102, 255, 0.2)',
+                            'rgba(255, 159, 64, 0.2)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(255, 206, 86, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)',
+                            'rgba(255, 159, 64, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: {
+                            beginAtZero: true
+                        }
+                    }
+                }
+            });
+        }
+
+        function updatePieChart(labels, data) {
+            var ctx2 = document.getElementById('pieCategoryChart').getContext('2d');
+            if (window.myPieChart) {
+                window.myPieChart.destroy();
+            }
+            window.myPieChart = new Chart(ctx2, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: 'Doanh thu',
+                        data: data,
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.2)',
+                            'rgba(54, 162, 235, 0.2)',
+                            'rgba(255, 206, 86, 0.2)',
+                            'rgba(75, 192, 192, 0.2)',
+                            'rgba(153, 102, 255, 0.2)',
+                            'rgba(255, 159, 64, 0.2)'
+                        ],
+                        borderColor: "blue",
+                        fill:false
+                    }]
+                },
+                options: {
+                    legend: {display: false}
+                }
+            });
+        }
+
+        // Logic for new Revenue and Sales Volume charts
+        var currentYear = new Date().getFullYear();
+        for (var y = 2020; y <= currentYear; y++) {
+            $('#filterYear').append(new Option("Năm " + y, y));
+        }
+        $('#filterYear').val(currentYear);
+
+        for (var m = 1; m <= 12; m++) {
+            $('#filterMonth').append(new Option("Tháng " + m, m));
+        }
+
+        function loadTimeCharts() {
+            var year = $('#filterYear').val();
+            var month = $('#filterMonth').val();
+            var week = $('#filterWeek').val();
+
+            if (!year) return; // Year is mandatory
+            
+            var params = { year: year };
+            if (month) params.month = month;
+            if (week) params.week = week;
+
+            // Load Revenue
+            $.ajax({
+                url: '/admin/chart/revenue',
+                method: 'GET',
+                data: params,
+                success: function(res) {
+                    var labels = res.map(item => item.label);
+                    var data = res.map(item => item.value);
+                    updateTimeChart('revenueTimeChart', labels, data, 'Doanh thu (VND)', 'blue');
+                }
+            });
+
+            // Load Sales Volume
+            $.ajax({
+                url: '/admin/chart/sales-volume',
+                method: 'GET',
+                data: params,
+                success: function(res) {
+                    var labels = res.map(item => item.label);
+                    var data = res.map(item => item.value);
+                    updateTimeChart('salesVolumeTimeChart', labels, data, 'Lượt bán (sản phẩm)', 'green');
+                }
+            });
+        }
+
+        var timeCharts = {};
+
+        function updateTimeChart(canvasId, labels, data, labelName, color) {
+            var ctx = document.getElementById(canvasId).getContext('2d');
+            if (timeCharts[canvasId]) {
+                timeCharts[canvasId].destroy();
+            }
+            timeCharts[canvasId] = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: labelName,
+                        data: data,
+                        backgroundColor: color === 'blue' ? 'rgba(54, 162, 235, 0.6)' : 'rgba(75, 192, 192, 0.6)',
+                        borderColor: color === 'blue' ? 'rgba(54, 162, 235, 1)' : 'rgba(75, 192, 192, 1)',
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    scales: {
+                        y: { beginAtZero: true }
+                    }
+                }
+            });
+        }
+
+        $('#filterYear').change(function() {
+            loadTimeCharts();
+        });
+
+        $('#filterMonth').change(function() {
+            if ($(this).val()) {
+                $('#filterWeek').prop('disabled', false);
+            } else {
+                $('#filterWeek').val('');
+                $('#filterWeek').prop('disabled', true);
+            }
+            loadTimeCharts();
+        });
+
+        $('#filterWeek').change(function() {
+            loadTimeCharts();
+        });
+
+        // Initial load
+        loadTimeCharts();
+
+    });
+</script>
+
+<!--	&lt;!&ndash; Chart JS Config &ndash;&gt;-->
+<!--	<script th:inline="javascript">-->
+<!--		/*<![CDATA[*/-->
+
+<!--		const ctx = document.getElementById('barProductChart');-->
+
+<!--		const ctx2 = document.getElementById('pieCategoryChart');-->
+
+<!--		var labels = /*[[${labels}]]*/ '[]';-->
+
+<!--		// bắt dữ liệu từ thymeleaf sang biến java script-->
+<!--		var data = /*[[${data}]]*/ '[]';-->
+
+<!--		var categoryLabels = /*[[${categoryLabels}]]*/ '[]';-->
+<!--		var categoryData = /*[[${categoryData}]]*/ '[]';-->
+
+<!--		// Chuyển đổi dữ liệu JSON thành mảng JavaScript-->
+<!--		labels = JSON.parse(JSON.stringify(labels));-->
+<!--		data = JSON.parse(JSON.stringify(data));-->
+
+<!--		// biểu thị dữ liệu lấy được dưới dạng biểu đồ-->
+<!--		new Chart(ctx, {-->
+<!--			type: 'bar',-->
+<!--			data: {-->
+<!--				labels: labels,-->
+<!--				datasets: [{-->
+<!--					label: 'Doanh thu',-->
+<!--					data: data,-->
+<!--					backgroundColor: [-->
+<!--						'rgba(255, 99, 132, 0.2)',-->
+<!--						'rgba(54, 162, 235, 0.2)',-->
+<!--						'rgba(255, 206, 86, 0.2)',-->
+<!--						'rgba(75, 192, 192, 0.2)',-->
+<!--						'rgba(153, 102, 255, 0.2)',-->
+<!--						'rgba(255, 159, 64, 0.2)'-->
+<!--					],-->
+<!--					borderColor: [-->
+<!--						'rgba(255, 99, 132, 1)',-->
+<!--						'rgba(54, 162, 235, 1)',-->
+<!--						'rgba(255, 206, 86, 1)',-->
+<!--						'rgba(75, 192, 192, 1)',-->
+<!--						'rgba(153, 102, 255, 1)',-->
+<!--						'rgba(255, 159, 64, 1)'-->
+<!--					],-->
+<!--					borderWidth: 1-->
+<!--				}]-->
+<!--			},-->
+<!--			options: {-->
+<!--				scales: {-->
+<!--					y: {-->
+<!--						beginAtZero: true-->
+<!--					}-->
+<!--				}-->
+<!--			}-->
+<!--		});-->
+
+<!--		new Chart(ctx2, {-->
+<!--			type: 'pie',-->
+<!--			data: {-->
+<!--				labels: categoryLabels,-->
+<!--				datasets: [{-->
+<!--					label: 'Doanh thu',-->
+<!--					data: categoryData,-->
+<!--					// backgroundColor: [-->
+<!--					// 	'rgba(255, 99, 132, 0.2)',-->
+<!--					// 	'rgba(54, 162, 235, 0.2)',-->
+<!--					// 	'rgba(255, 206, 86, 0.2)',-->
+<!--					// 	'rgba(75, 192, 192, 0.2)',-->
+<!--					// 	'rgba(153, 102, 255, 0.2)',-->
+<!--					// 	'rgba(255, 159, 64, 0.2)'-->
+<!--					// ],-->
+<!--					// borderColor: [-->
+<!--					// 	'rgba(255, 99, 132, 1)',-->
+<!--					// 	'rgba(54, 162, 235, 1)',-->
+<!--					// 	'rgba(255, 206, 86, 1)',-->
+<!--					// 	'rgba(75, 192, 192, 1)',-->
+<!--					// 	'rgba(153, 102, 255, 1)',-->
+<!--					// 	'rgba(255, 159, 64, 1)'-->
+<!--					// ],-->
+<!--					borderWidth: 1-->
+<!--				}]-->
+<!--			},-->
+<!--			options: {-->
+<!--				scales: {-->
+<!--					y: {-->
+<!--						beginAtZero: true-->
+<!--					}-->
+<!--				}-->
+<!--			}-->
+<!--		});-->
+
+<!--		/*]]>*/-->
+
+<!--	</script>-->
+</body>
+
+</html>

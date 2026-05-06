@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8"/>
+    <meta content="IE=edge" http-equiv="X-UA-Compatible"/>
+    <meta content="width=device-width, initial-scale=1, shrink-to-fit=no" name="viewport"/>
+    <meta content="" name="description"/>
+    <meta content="" name="author"/>
+    <title>Admin - Thêm/cập nhật sách</title>
+    <link rel="stylesheet" th:href="@{/css/admin/styles.css}"/>
+    <link rel="stylesheet" th:href="@{/css/admin/admin-custom.css}"/>
+    <script crossorigin="anonymous" th:src="@{/js/admin/fontawesome-all.js}"></script>
+    <style>
+        .scroll-to-top {
+            display: none;
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 40px;
+            height: 40px;
+            background-color: #007bff;
+            color: #ffffff;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 40px;
+            font-size: 20px;
+            cursor: pointer;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.2);
+            transition: opacity 0.3s ease;
+        }
+
+        .scroll-to-top:hover {
+            opacity: 0.8;
+        }
+    </style>
+</head>
+
+<body>
+<div th:replace="admin/fragments/header :: header_nav"></div>
+<div id="layoutSidenav">
+    <div th:replace="admin/fragments/side_navbar :: side_navbar"></div>
+    <div id="layoutSidenav_content">
+        <main>
+            <div class="container-fluid px-4">
+
+                <div class="container mt-5">
+                    <div class="alert alert-success" role="alert" th:if="${message}">
+                        <p th:text="${message}"></p>
+                    </div>
+                    <h2>Thêm/Cập nhật Sản phẩm</h2>
+                    <div class="alert alert-danger" role="alert" th:if="${error}" th:text="${error}">
+
+                    </div>
+
+                    <form enctype="multipart/form-data" method="post" th:action="@{/admin/books_management/add}"
+                          th:object="${book}">
+                        <input th:field="*{id}" type="hidden"/>
+
+                        <div class="form-group">
+                            <label for="bookTitle">Tiêu đề</label>
+                            <input class="form-control" id="bookTitle" placeholder="Nhập tiêu đề sách" required th:field="*{title}"
+                                   type="text"/>
+                            <small class="text-danger" th:errors="*{title}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="bookAuthor">Tác giả:</label>
+                            <input class="form-control" id="bookAuthor" placeholder="Nhập tên tác giả" required th:field="*{author}"
+                                   type="text"/>
+                            <small class="text-danger" th:errors="*{author}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="bookPublisher">Nhà xuất bản:</label>
+                            <input class="form-control" id="bookPublisher" placeholder="Nhập tên nhà xuất bản sách" required th:field="*{publisher}"
+                                   type="text"/>
+                            <small class="text-danger" th:errors="*{publisher}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="publishedDate">Ngày xuất bản:</label>
+                            <input class="form-control" id="publishedDate" th:field="*{publishedDate}" type="date"/>
+                            <small class="text-danger" th:errors="*{publishedDate}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="categoryId">Danh mục:</label>
+                            <select aria-label="Default select example" class="form-select" id="categoryId" required
+                                    th:field="*{category.id}">
+                                <option disabled selected value="">Chọn 1 trong các danh mục sau</option>
+                                <option th:each="category : ${categories}" th:text="${category.name}"
+                                        th:value="${category.id}"></option>
+                            </select>
+                            <small class="text-danger" th:errors="*{category}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="originalPrice">Giá gốc: </label>
+                            <input class="form-control" id="originalPrice" placeholder="Nhập giá gốc" required step="0.01"
+                                   th:field="*{originalPrice}" min="0.01" type="number"/>
+                            <small class="text-danger" th:errors="*{originalPrice}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="salePrice">Giá sale:</label>
+                            <input class="form-control" id="salePrice" placeholder="Nhập giá sale" required step="0.01"
+                                   th:field="*{salePrice}" min="0.01" type="number"/>
+                            <small class="text-danger" th:errors="*{salePrice}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="quantity">Số lượng:</label>
+                            <input class="form-control" id="quantity" placeholder="Nhập số lượng" required th:field="*{qty}"
+                                   type="number" min="0"/>
+                            <small class="text-danger" th:errors="*{qty}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="numberOfPages">Số trang:</label>
+                            <input class="form-control" id="numberOfPages" placeholder="Nhập số trang" required
+                                   th:field="*{numberOfPages}" type="number" min="1"/>
+                            <small class="text-danger" th:errors="*{numberOfPages}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label for="description">Mô tả:</label>
+                            <textarea class="form-control" id="description" placeholder="Nhập mô tả sách" rows="6"
+                                      th:field="*{description}" minlength="20" maxlength="1000" required></textarea>
+                            <small class="text-danger" th:errors="*{description}"></small>
+                        </div>
+                        <br/>
+
+                        <div class="form-group">
+                            <label>Ảnh bìa (nếu không chọn ảnh mới thì sẽ dùng ảnh cũ):</label>
+                            <div class="input-group mb-3">
+                                <input class="form-control" id="inputGroupFile02" name="cover_image" onchange="previewImage(this)"
+                                       type="file" accept=".jpg,.jpeg,.png,.webp"
+                                       th:attr="required=${book.id == null ? 'required' : null}"/>
+
+                                <label class="input-group-text" for="inputGroupFile02">Upload</label>
+                            </div>
+                            <div id="imagePreview" style="max-width: 300px;">
+                                <!-- Hiển thị ảnh cũ nếu có -->
+                                <img alt="cover image" style="max-width: 100%;"
+                                     th:if="${book.coverImage}" th:src="${book.coverImage}"/>
+                            </div>
+                        </div>
+                        <br/>
+
+                        <small class="text-danger d-block mb-3" th:if="${#fields.hasGlobalErrors()}" th:each="err : ${#fields.globalErrors()}" th:text="${err}"></small>
+                        <button class="btn btn-primary" type="submit">Xác nhận</button>
+                    </form>
+                </div>
+                <br/>
+            </div>
+        </main>
+        <div th:replace="admin/fragments/footer :: footer"></div>
+        <div class="scroll-to-top" id="scrollButton" onclick="scrollToTop()">
+            <i class="fas fa-arrow-up"></i>
+        </div>
+    </div>
+</div>
+<script>
+    const formElement = document.querySelector("form");
+    const originalPriceInput = document.getElementById("originalPrice");
+    const salePriceInput = document.getElementById("salePrice");
+    const publishedDateInput = document.getElementById("publishedDate");
+    const coverInput = document.getElementById("inputGroupFile02");
+
+    function validateBeforeSubmit(event) {
+        const originalPrice = parseFloat(originalPriceInput.value || "0");
+        const salePrice = parseFloat(salePriceInput.value || "0");
+        const selectedDate = publishedDateInput.value ? new Date(publishedDateInput.value) : null;
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+
+        if (salePrice > originalPrice) {
+            event.preventDefault();
+            alert("Giá sale không được lớn hơn giá gốc.");
+            salePriceInput.focus();
+            return;
+        }
+
+        if (selectedDate && selectedDate > today) {
+            event.preventDefault();
+            alert("Ngày xuất bản không được ở tương lai.");
+            publishedDateInput.focus();
+            return;
+        }
+
+        if (coverInput.files.length > 0) {
+            const maxSizeInBytes = 5 * 1024 * 1024;
+            if (coverInput.files[0].size > maxSizeInBytes) {
+                event.preventDefault();
+                alert("Ảnh bìa vượt quá 5MB, vui lòng chọn ảnh nhỏ hơn.");
+                coverInput.focus();
+            }
+        }
+    }
+
+    if (formElement) {
+        formElement.addEventListener("submit", validateBeforeSubmit);
+    }
+
+    function previewImage(input) {
+        const preview = document.getElementById("imagePreview");
+
+        if (input.files && input.files[0]) {
+            const reader = new FileReader();
+
+            reader.onload = function (e) {
+                const img = document.createElement("img");
+                img.src = e.target.result;
+                img.style.maxWidth = "100%";
+                preview.innerHTML = "";
+                preview.appendChild(img);
+            };
+
+            reader.readAsDataURL(input.files[0]);
+        }
+    }
+</script>
+<script>
+    // Function to show/hide the scroll-to-top button
+    function toggleScrollButton() {
+        const scrollButton = document.getElementById("scrollButton");
+        if (window.scrollY >= 200) {
+            scrollButton.style.display = "block";
+        } else {
+            scrollButton.style.display = "none";
+        }
+    }
+
+    // Function to scroll to the top of the page
+    function scrollToTop() {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth",
+        });
+    }
+
+    // Add event listener to show/hide the scroll-to-top button
+    window.addEventListener("scroll", toggleScrollButton);
+</script>
+<script crossorigin="anonymous" th:src="@{/js/admin/bootstrap.bundle.min.js}"></script>
+<script th:src="@{/js/admin/scripts.js}"></script>
+</body>
+
+</html>

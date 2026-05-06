@@ -1,0 +1,108 @@
+<header class="mn-header" id="wn__header" th:fragment="header">
+    <a th:href="@{/}" class="mn-logo">
+        <img alt="logo" th:src="@{/images/logo/Rooks-Logo.png}"/>
+    </a>
+    <button class="mn-mobile-toggle" onclick="document.querySelector('.mn-nav').classList.toggle('open')">
+        <i class="fa fa-bars"></i>
+    </button>
+    <nav class="mn-nav">
+        <a th:href="@{/}">Trang chủ</a>
+        <div class="mn-dropdown-container">
+            <a th:href="@{/shop}" style="cursor: pointer;">Danh mục <i class="fa fa-angle-down" style="margin-left:4px;"></i></a>
+            <div class="mn-mega-menu mn-category-menu">
+                <a th:href="@{/shop}" style="color: var(--accent) !important; font-weight: 700;">Tất cả danh mục</a>
+                <a th:each="category : ${categories}" th:href="@{/shop(categoryId=${category.id})}" th:text="${category.name}"></a>
+            </div>
+        </div>
+        <a th:href="@{/shop}">Cửa hàng</a>
+        <a th:href="@{/blogs}">Bài viết</a>
+        <a th:href="@{/contact}">Liên hệ</a>
+    </nav>
+    <div class="mn-actions">
+        <!-- WISHLIST -->
+        <div class="mn-dropdown-container">
+            <a th:href="@{/wishlist}" title="Yêu thích"><i class="fa fa-heart-o"></i></a>
+            <div class="mn-mega-menu">
+                <div class="mn-mega-menu-header">
+                    <span>Sách yêu thích</span>
+                    <a th:href="@{/wishlist}" style="font-size: 13px; font-weight: 500; width: auto">Xem tất cả</a>
+                </div>
+                <div class="mn-mega-menu-body" th:if="${favoritesList != null and !#lists.isEmpty(favoritesList)}">
+                    <div class="mn-mega-item" th:each="book, iterStat : ${favoritesList}" th:if="${iterStat.index < 5}">
+                        <img th:src="${book.coverImage}" alt="book">
+                        <div class="mn-mega-item-info">
+                            <a style="width: max-content !important;" th:href="@{/shop/product/__${book.id}__}"><div style="font-size: 13px !important;" class="mn-mega-item-title"  th:text="${book.title}"></div></a>
+                            <div class="mn-mega-item-price" style="font-size: 13px !important;" th:text="${#numbers.formatDecimal(book.salePrice, 0, 'POINT', 0, 'POINT')} + ' đ'"></div>
+                            <div class="mn-mega-item-meta">
+                                <span><i class="fa fa-archive"></i> Kho: <span style="font-size: 13px !important;" th:text="${book.qty}"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mn-mega-empty" th:if="${favoritesList == null or #lists.isEmpty(favoritesList)}">
+                    Danh sách yêu thích trống
+                </div>
+            </div>
+        </div>
+
+        <!-- CART -->
+        <div class="mn-dropdown-container">
+            <a th:href="@{/cart}" title="Giỏ hàng">
+                <i class="fa fa-shopping-bag"></i>
+                <span class="mn-cart-badge" id="cart-quantity" th:text="${cartItemCount}" style="color: var(--accent-cart) !important;">0</span>
+            </a>
+            <div class="mn-mega-menu">
+                <div class="mn-mega-menu-header">
+                    <span>Giỏ hàng</span>
+                    <a th:href="@{/cart}" style="font-size: 13px; font-weight: 500; width: max-content !important;">Tới giỏ hàng</a>
+                </div>
+                <div class="mn-mega-menu-body" th:if="${headerCart != null and not #lists.isEmpty(headerCart.cartItems)}">
+                    <div class="mn-mega-item" th:each="item : ${headerCart.cartItems}">
+                        <img th:src="${item.coverImage}" alt="book">
+                        <div class="mn-mega-item-info">
+                            <a style="width: max-content !important;" th:href="@{/shop/product/__${item.bookId}__}"><div style="font-size: 13px !important;" class="mn-mega-item-title"  th:text="${item.title}"></div></a>
+                            <div class="mn-mega-item-price" style="font-size: 13px !important;" th:text="${#numbers.formatDecimal(item.price, 0, 'POINT', 0, 'POINT')} + ' đ'"></div>
+                            <div class="mn-mega-item-meta">
+                                <span style="font-size: 13px !important;">SL: <span style="font-size: 13px !important;" th:text="${item.quantity}"></span></span>
+                                <span style="font-size: 13px !important;">| Tồn: <span style="font-size: 13px !important;" th:text="${item.stockQty}"></span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="mn-mega-menu-footer" th:if="${headerCart != null and not #lists.isEmpty(headerCart.cartItems)}">
+                    <span>Tổng tiền:</span>
+                    <span class="total" th:text="${#numbers.formatDecimal(headerCart.calculateTotalAmount(), 0, 'POINT', 0, 'POINT')} + ' đ'"></span>
+                </div>
+                <div class="mn-mega-empty" th:if="${headerCart == null or #lists.isEmpty(headerCart.cartItems)}">
+                    Giỏ hàng trống
+                </div>
+            </div>
+        </div>
+        <div class="mn-user-dropdown">
+            <button class="mn-icon-btn"><i class="fa fa-user-o"></i></button>
+            <div class="mn-dropdown-menu">
+                <!-- Logged in -->
+                <div th:if="${currentUser != null}">
+                    <div class="mn-user-name" th:text="${currentUser.fullName}"></div>
+                    <div class="mn-divider"></div>
+                    <span th:each="role : ${currentUser.roles}">
+                        <a class="ms-2" th:if="${role.name == 'ROLE_ADMIN'}" th:href="@{/admin}" style="color: var(--accent-cart) !important; font-weight: 700; font-size: 13px !important;">
+                            <i class="fa fa-shield"></i> ADMIN
+                        </a>
+                    </span>
+                    <a class="ms-2" style="font-size: 13px !important;" th:href="@{/orders}"><i class="fa fa-list-alt"></i> Đơn hàng</a>
+                    <a style="font-size: 13px !important;" th:href="@{/wishlist}"><i class="fa fa-heart-o"></i> Yêu thích</a>
+                    <a style="font-size: 13px !important;" th:href="@{/cart/checkout}"><i class="fa fa-credit-card"></i> Thanh toán</a>
+                    <a style="font-size: 13px !important;" th:href="@{/cart/checkout-vnpay}"><i class="fa fa-money"></i> Thanh toán VNPAY</a>
+                    <div class="mn-divider"></div>
+                    <a style="font-size: 13px !important;" th:href="@{/logout}"><i class="fa fa-sign-out"></i> Đăng xuất</a>
+                </div>
+                <!-- Not logged in -->
+                <div th:if="${currentUser == null}">
+                    <a style="font-size: 13px !important;" th:href="@{/login}"><i class="fa fa-sign-in"></i> Đăng nhập</a>
+                    <a style="font-size: 13px !important;" th:href="@{/register}"><i class="fa fa-user-plus"></i> Đăng ký</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</header>

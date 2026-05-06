@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><title>Liên hệ - Ann Book Store</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+    <link th:href="@{/css/leaflet.css}"/>
+    <script th:src="@{/js/leaflet.js}"></script>
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+    <div class="mn-page-header"><div class="container"><h1>Liên hệ</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Liên hệ</span></div></div></div>
+    <section class="mn-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-8 col-12">
+                    <div class="mn-checkout-form">
+                        <h3><i class="fa fa-envelope" style="color: var(--accent);"></i> Gửi tin nhắn cho chúng tôi</h3>
+                        <div class="mn-alert mn-alert-success" th:if="${param.success}" th:text="${thankForContacting}"></div>
+                        <form th:action="@{/contact/submit}" th:method="post" th:object="${contact}">
+                            <div class="mn-input-group"><label for="fullname">Họ tên</label><input class="form-control" id="fullname" required th:field="*{name}" type="text"></div>
+                            <div class="mn-input-group"><label for="email">Email</label><input class="form-control" id="email" required th:field="*{email}" type="email"></div>
+                            <div class="mn-input-group"><label for="title">Tiêu đề</label><input class="form-control" id="title" required th:field="*{subject}" type="text"></div>
+                            <div class="mn-input-group"><label for="message">Nội dung</label><textarea class="form-control" id="message" name="message" required rows="5" th:field="*{message}"></textarea></div>
+                            <button class="mn-btn mn-btn-primary" type="submit"><i class="fa fa-paper-plane"></i> Gửi</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-4 col-12" style="margin-top: 20px;">
+                    <div class="mn-card" style="padding: 24px;">
+                        <h4 style="color: var(--accent); margin-bottom: 16px;">Thông tin liên hệ</h4>
+                        <p style="margin: 12px 0; font-size: 14px;"><i class="fa fa-map-marker" style="color: var(--accent); margin-right: 8px;"></i> TP. Hà Nội, Việt Nam</p>
+                        <p style="margin: 12px 0; font-size: 14px;"><i class="fa fa-phone" style="color: var(--accent); margin-right: 8px;"></i> 1900 xxxx</p>
+                        <p style="margin: 12px 0; font-size: 14px;"><i class="fa fa-envelope-o" style="color: var(--accent); margin-right: 8px;"></i> contact@annbooks.vn</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+</body>
+</html>

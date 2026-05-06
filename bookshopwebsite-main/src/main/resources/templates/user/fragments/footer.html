@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<head>
+    <meta charset="utf-8">
+    <meta content="ie=edge" http-equiv="x-ua-compatible">
+    <title>Ann Book Store</title>
+    <meta content="" name="description">
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+
+    <!-- Favicons -->
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+
+    <!-- Google font -->
+    <link rel="stylesheet" th:href="@{/css/user/open_sans.css}">
+    <link rel="stylesheet" th:href="@{/css/user/poppins.css}">
+    <link rel="stylesheet" th:href="@{/css/user/roboto.css}">
+
+    <!-- Stylesheets -->
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+
+    <!-- Plugins css -->
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/pe-icon-7-stroke.css}">
+    <link rel="stylesheet" th:href="@{/css/user/slick.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/fakeloader.css}">
+    <link rel="stylesheet" th:href="@{/css/user/nivo-slider.css}">
+    <link rel="stylesheet" th:href="@{/css/user/nivo-preview-2.css}">
+    <link rel="stylesheet" th:href="@{/css/user/owl.carousel.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/owl.theme.default.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/material-design-iconic-font.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/animation.css}">
+    <link rel="stylesheet" th:href="@{/css/user/fancybox.css}">
+    <link rel="stylesheet" th:href="@{/css/user/mainmenu.css}">
+    <link rel="stylesheet" th:href="@{/css/user/fotorama.css}">
+    <link rel="stylesheet" th:href="@{/css/user/jquery-ui.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/lightbox.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+
+    <!-- Modern theme -->
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+
+    <!-- Modernizer js -->
+    <script th:src="@{/js/user/vendor/modernizr-3.5.0.min.js}"></script>
+
+    <link rel="stylesheet" th:href="@{/css/user/reset.css}">
+
+</head>
+
+<body class="modern-theme">
+<footer class="mn-footer" id="wn__footer" th:fragment="footer">
+    <div class="container">
+        <div class="mn-footer-grid">
+            <div>
+                <h5>Về AnnBooks</h5>
+                <p>Hệ thống bán sách trực tuyến hàng đầu. Mang đến cho bạn những cuốn sách hay nhất với giá tốt nhất.</p>
+                <div class="mn-footer-social" style="margin-top: 16px;">
+                    <a href="#"><i class="fa fa-facebook"></i></a>
+                    <a href="#"><i class="fa fa-instagram"></i></a>
+                    <a href="#"><i class="fa fa-twitter"></i></a>
+                    <a href="#"><i class="fa fa-youtube-play"></i></a>
+                </div>
+            </div>
+            <div>
+                <h5>Liên kết nhanh</h5>
+                <ul>
+                    <li><a th:href="@{/}">Trang chủ</a></li>
+                    <li><a th:href="@{/shop}">Cửa hàng</a></li>
+                    <li><a th:href="@{/blogs}">Bài viết</a></li>
+                    <li><a th:href="@{/contact}">Liên hệ</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5>Hỗ trợ</h5>
+                <ul>
+                    <li><a href="#">Chính sách đổi trả</a></li>
+                    <li><a href="#">Chính sách vận chuyển</a></li>
+                    <li><a href="#">Hướng dẫn mua hàng</a></li>
+                    <li><a href="#">Câu hỏi thường gặp</a></li>
+                </ul>
+            </div>
+            <div>
+                <h5>Liên hệ</h5>
+                <ul>
+                    <li><i class="fa fa-map-marker" style="color: var(--accent); margin-right: 8px;"></i> TP. Hà Nội, Việt Nam</li>
+                    <li><i class="fa fa-phone" style="color: var(--accent); margin-right: 8px;"></i> 1900 xxxx</li>
+                    <li><i class="fa fa-envelope-o" style="color: var(--accent); margin-right: 8px;"></i> contact@annbooks.vn</li>
+                </ul>
+            </div>
+        </div>
+        <div class="mn-footer-bottom">
+            <p>&copy; 2026 AnnBooks. All rights reserved.</p>
+        </div>
+    </div>
+    <div th:if="${showChatWidget == null || showChatWidget == true}" th:replace="~{user/fragments/chatWidgetFragment :: chatWidget}"></div>
+</footer>
+
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+
+</body>
+
+</html>

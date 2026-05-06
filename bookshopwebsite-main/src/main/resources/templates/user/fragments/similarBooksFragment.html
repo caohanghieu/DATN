@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<body>
+<div th:fragment="similarBooks">
+    <section class="mn-section" style="border-top: 1px solid var(--border);">
+        <div class="container">
+            <div class="mn-section-header">
+                <h2>Sách <span>tương tự</span></h2>
+            </div>
+            <div class="mn-product-grid">
+                <div class="mn-card mn-product-card" th:each="book : ${similarBooks}">
+                    <div class="mn-product-img">
+                        <a th:href="@{/shop/product/__${book.id}__}">
+                            <img th:src="${book.coverImage}" alt="product image">
+                        </a>
+                        <div class="mn-product-actions">
+                            <button class="mn-action-btn" th:onclick="'addToCart(' + ${book.id} + ')'"><i class="fa fa-shopping-cart"></i></button>
+                            <button class="mn-action-btn" th:onclick="'addToWishlist(' + ${book.id} + ')'"><i class="fa fa-heart"></i></button>
+                            <button class="mn-action-btn" th:onclick="'openModal(event, ' + ${book.id} + ')'"><i class="fa fa-eye"></i></button>
+                        </div>
+                    </div>
+                    <div class="mn-product-info">
+                        <div class="mn-product-title"><a th:href="@{/shop/product/__${book.id}__}" th:text="${book.title}"></a></div>
+                        <div>
+                            <span class="mn-price-sale" th:text="${#numbers.formatDecimal(__${(book.salePrice)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+                            <span class="mn-price-original" th:text="${#numbers.formatDecimal(__${(book.originalPrice)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+</body>
+</html>

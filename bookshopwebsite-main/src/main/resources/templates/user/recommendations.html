@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><title>Đề xuất sách - Ann Book Store</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/bicon.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+    <div class="mn-page-header"><div class="container"><h1 th:text="${title}">Đề xuất cho bạn</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Đề xuất</span></div></div></div>
+    <section class="mn-section">
+        <div class="container">
+            <div class="mn-section-header"><h2>Đề xuất <span>cho bạn</span></h2><p>Dựa trên sở thích và lịch sử tương tác của bạn</p></div>
+            <div class="mn-product-grid">
+                <th:block th:each="book : ${recommendedBooks}">
+                    <div th:replace="~{user/fragments/productCard :: card(book=${book})}"></div>
+                </th:block>
+            </div>
+        </div>
+    </section>
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+<script>
+    function addToCart(productId) {
+        var data = JSON.stringify({"productId": productId, "quantity": 1});
+        $.ajax({ type: "POST", url: "/cart/add-to-cart", contentType: "application/json", data: data,
+            success: function (data) { if (data === "ok") { alert("Thêm sản phẩm vào giỏ thành công!"); updateCartQuantity(); } else { alert("Bạn cần đăng nhập trước"); window.location.href = "/login"; } },
+            error: function () { alert("Lỗi thêm sản phẩm vào giỏ hàng"); }
+        });
+    }
+    function updateCartQuantity() { $.ajax({ type: "GET", url: "/cart/cart-item-count", success: function (data) { $("#cart-quantity").text(data); } }); }
+    function addToWishlist(productId) {
+        $.ajax({ type: "POST", url: "/wishlist/add", data: { bookId: productId },
+            success: function (response) { if (response === "ok") { alert("Đã thêm vào danh sách yêu thích !") } else { alert("Bạn cần đăng nhập trước"); window.location.href = "/login"; } },
+            error: function (xhr, status, error) { alert("Đã có lỗi : " + error); }
+        });
+    }
+</script>
+</body>
+</html>

@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><title>Danh sách đơn hàng</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+    <div class="mn-page-header"><div class="container"><h1>Đơn hàng của tôi</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Đơn hàng</span></div></div></div>
+    <section class="mn-section">
+        <div class="container">
+            <div class="mn-table-wrap">
+                <table>
+                    <thead><tr><th>Mã đơn</th><th>Ngày đặt</th><th>Tổng tiền</th><th>Thanh toán</th><th>Trạng thái</th><th></th></tr></thead>
+                    <tbody>
+                        <tr th:each="order : ${orders}">
+                            <td th:text="'#' + ${order.code == null ? '' : order.code}"></td>
+                            <td th:text="${#dates.format(order.createdAt, 'HH:mm - dd/MM/yyyy')}"></td>
+                            <td style="color: var(--accent); font-weight: 600;" th:text="${#numbers.formatDecimal(__${(order.totalPrice)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></td>
+                            <td th:text="${order.paymentMethod}"></td>
+                            <td>
+                                <span class="mn-badge"
+                                    th:classappend="${order.status == 'PENDING' ? 'mn-badge-warning' : (order.status == 'DELIVERING' ? 'mn-badge-info' : (order.status == 'RECEIVED' ? 'mn-badge-success' : 'mn-badge-danger'))}"
+                                    th:text="${order.status}"></span>
+                            </td>
+                            <td><a th:href="@{orders/__${order.id}__}" class="mn-btn mn-btn-outline mn-btn-sm">Xem chi tiết</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+</body>
+</html>

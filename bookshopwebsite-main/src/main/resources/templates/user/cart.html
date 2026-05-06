@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta content="ie=edge" http-equiv="x-ua-compatible">
+    <title>Giỏ hàng - Ann Book Store</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/bicon.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+    <style>
+        .validate-overlay { display:none; position:fixed; top:0;left:0;right:0;bottom:0; background:rgba(0,0,0,0.55); z-index:99999; justify-content:center; align-items:center; }
+        .validate-overlay.active { display:flex; }
+        .validate-dialog { background:var(--bg-secondary); border-radius:12px; box-shadow:var(--shadow); max-width:480px; width:90%; overflow:hidden; border:1px solid var(--border); }
+        .validate-dialog-header { background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; padding:20px 24px; display:flex; align-items:center; gap:12px; }
+        .validate-dialog-header .icon-circle { width:40px;height:40px; background:rgba(255,255,255,0.2); border-radius:50%; display:flex; align-items:center; justify-content:center; font-size:20px; }
+        .validate-dialog-header h4 { margin:0; font-size:18px; font-weight:600; }
+        .validate-dialog-body { padding:24px; max-height:300px; overflow-y:auto; }
+        .validate-dialog-body ul { list-style:none; padding:0; margin:0; }
+        .validate-dialog-body ul li { padding:10px 14px; margin-bottom:8px; background:rgba(239,68,68,0.1); border-left:4px solid #ef4444; border-radius:6px; font-size:14px; color:#fca5a5; }
+        .validate-dialog-footer { padding:16px 24px; text-align:right; border-top:1px solid var(--border); }
+        .validate-dialog-footer button { background:linear-gradient(135deg,#ef4444,#dc2626); color:#fff; border:none; padding:10px 32px; border-radius:6px; font-size:15px; font-weight:600; cursor:pointer; }
+        .qty-error-highlight { border:2px solid #ef4444 !important; background-color:rgba(239,68,68,0.1) !important; }
+        .mn-table-wrap input[type="number"] { width:70px; padding:8px; border-radius:var(--radius-sm); border:1px solid var(--border); background:var(--bg-primary); color:var(--text-primary); text-align:center; }
+    </style>
+</head>
+<body class="modern-theme">
+<!-- Validation Dialog -->
+<div class="validate-overlay" id="validateOverlay">
+    <div class="validate-dialog">
+        <div class="validate-dialog-header"><div class="icon-circle"><i class="fa fa-exclamation-triangle"></i></div><h4>Lỗi giỏ hàng</h4></div>
+        <div class="validate-dialog-body"><ul id="validateErrorList"></ul></div>
+        <div class="validate-dialog-footer"><button id="validateCloseBtn" type="button">Đã hiểu</button></div>
+    </div>
+</div>
+
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+    <div class="mn-page-header"><div class="container"><h1>Giỏ hàng</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Giỏ hàng</span></div></div></div>
+
+    <section class="mn-section">
+        <div class="container">
+            <div class="mn-table-wrap">
+                <table>
+                    <thead><tr>
+                        <th>Ảnh</th><th>Sản phẩm</th><th>Giá</th><th>Số lượng</th><th>Tổng tiền</th><th>Xóa</th>
+                    </tr></thead>
+                    <tbody>
+                        <tr th:each="cartItem : ${cart.cartItems}" class="cart-item-row" th:data-title="${cartItem.title}" th:data-stock="${cartItem.stockQty}" th:data-bookid="${cartItem.bookId}">
+                            <td><a th:href="@{/shop/product/__${cartItem.bookId}__}"><img th:src="${cartItem.coverImage}" alt="product img" style="width:80px; height:auto; border-radius:8px;"/></a></td>
+                            <td><a th:href="@{/shop/product/__${cartItem.bookId}__}" th:text="${cartItem.title}" style="color: var(--text-primary);"></a></td>
+                            <td><span th:text="${#numbers.formatDecimal(__${cartItem.price}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></span></td>
+                            <td><input th:attr="onchange='updateCartItemQuantity(' + ${cartItem.bookId} + ', ' + this.value + ')'" th:min="1" th:value="${cartItem.quantity}" type="number"/></td>
+                            <td style="color: var(--accent); font-weight: 600;" th:text="${#numbers.formatDecimal(__${cartItem.price * cartItem.quantity}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></td>
+                            <td><a th:href="@{/cart/remove-cart-item/__${cartItem.bookId}__}" style="color: var(--danger); font-size: 18px; font-weight: 700;">✕</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 24px; flex-wrap: wrap; gap: 16px;">
+                <a id="checkoutLink" th:href="@{/cart/checkout}" class="mn-btn mn-btn-primary"><i class="fa fa-credit-card"></i> Thanh toán</a>
+                <div class="mn-cart-total">
+                    <span>Tổng tiền đơn hàng</span>
+                    <span th:text="${#numbers.formatDecimal(__${totalCart}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+<script>
+    function showValidateDialog(errors) { var list=$('#validateErrorList');list.empty(); for(var i=0;i<errors.length;i++){list.append('<li>'+errors[i]+'</li>');} $('#validateOverlay').addClass('active'); }
+    function validateAllCartItems() {
+        var errors=[]; $('.qty-error-highlight').removeClass('qty-error-highlight');
+        $('.cart-item-row').each(function(){var title=$(this).data('title');var stock=parseInt($(this).data('stock'),10);var input=$(this).find('td input[type="number"]');var val=input.val();
+            if(val===''||val===null||val===undefined){errors.push('Sản phẩm <b>"'+title+'"</b>: Số lượng không được để trống.');input.addClass('qty-error-highlight');return;}
+            if(!/^\d+$/.test(val)){errors.push('Sản phẩm <b>"'+title+'"</b>: Số lượng chỉ được nhập số nguyên dương.');input.addClass('qty-error-highlight');return;}
+            var qtyNum=parseInt(val,10);if(qtyNum<=0){errors.push('Sản phẩm <b>"'+title+'"</b>: Số lượng phải lớn hơn 0.');input.addClass('qty-error-highlight');return;}
+            if(!isNaN(stock)&&qtyNum>stock){errors.push('Sản phẩm <b>"'+title+'"</b>: Số lượng ('+qtyNum+') vượt quá tồn kho ('+stock+').');input.addClass('qty-error-highlight');}
+        }); return errors;
+    }
+    function updateCartItemQuantity(productId, newQuantity) {
+        var row=$('tr.cart-item-row[data-bookid="'+productId+'"]');var title=row.data('title');var stock=parseInt(row.data('stock'),10);var input=row.find('td input[type="number"]');var val=String(newQuantity);var errors=[];
+        input.removeClass('qty-error-highlight');
+        if(val===''||val===null){errors.push('Sản phẩm <b>"'+title+'"</b>: Số lượng không được để trống.');}
+        else if(!/^\d+$/.test(val)){errors.push('Sản phẩm <b>"'+title+'"</b>: Số lượng chỉ được nhập số nguyên dương.');}
+        else{var qtyNum=parseInt(val,10);if(qtyNum<=0){errors.push('Sản phẩm <b>"'+title+'"</b>: Số lượng phải lớn hơn 0.');}else if(!isNaN(stock)&&qtyNum>stock){errors.push('Sản phẩm <b>"'+title+'"</b>: Số lượng ('+qtyNum+') vượt quá tồn kho ('+stock+').');}}
+        if(errors.length>0){input.addClass('qty-error-highlight');showValidateDialog(errors);return;}
+        $.ajax({type:"POST",url:"/cart/update-cart-item",data:{productId:productId,quantity:newQuantity},success:function(){location.reload();}});
+    }
+    $(document).ready(function(){
+        $('#validateCloseBtn').on('click',function(){$('#validateOverlay').removeClass('active');});
+        $('#validateOverlay').on('click',function(e){if(e.target===this){$(this).removeClass('active');}});
+        $('#checkoutLink').on('click',function(e){var errors=validateAllCartItems();if(errors.length>0){e.preventDefault();showValidateDialog(errors);return false;}});
+    });
+</script>
+</body>
+</html>

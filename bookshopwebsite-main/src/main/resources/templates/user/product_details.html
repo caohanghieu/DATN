@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><meta content="ie=edge" http-equiv="x-ua-compatible">
+    <title>Chi tiết sản phẩm</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/bicon.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+    <style>
+        .reading { background-color: #14b8a6 !important; color: white; }
+    </style>
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+
+    <div class="mn-page-header">
+        <div class="container">
+            <h1 th:text="${product.title}">Chi tiết sản phẩm</h1>
+            <div class="mn-breadcrumb">
+                <a th:href="@{/}">Trang chủ</a><span>/</span><a th:href="@{/shop}">Cửa hàng</a><span>/</span><span th:text="${product.title}"></span>
+            </div>
+        </div>
+    </div>
+
+    <section class="mn-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-5 col-12">
+                    <div class="mn-detail-img"><img th:src="${product.coverImage}" alt="" style="width:100%; border-radius: var(--radius);"/></div>
+                </div>
+                <div class="col-lg-7 col-12">
+                    <div class="mn-detail-info">
+                        <h2 th:text="${product.title}"></h2>
+                        <div class="mn-detail-price" th:text="${#numbers.formatDecimal(__${(product.salePrice)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></div>
+                        <div class="mn-detail-desc" id="bookDescription" th:text="${product.description}"></div>
+                        <div class="mn-qty-wrap">
+                            <label>Số lượng</label>
+                            <input type="number" id="qty" min="1" value="1" name="qty"/>
+                        </div>
+                        <div class="mn-detail-actions">
+                            <button class="mn-btn mn-btn-primary" th:onclick="'addToCart(' + ${product.id} + ')'"><i class="fa fa-shopping-cart"></i> Thêm vào giỏ</button>
+                            <button class="mn-btn mn-btn-outline" th:onclick="'addToWishlist('+${product.id} +')'"><i class="fa fa-heart"></i></button>
+                            <button class="mn-btn mn-btn-outline" id="readButton" th:onclick="'readDescription()'"><i class="fa fa-volume-up"></i></button>
+                            <button class="mn-btn mn-btn-outline" th:onclick="'resetCartValue()'"><i class="fa fa-refresh"></i></button>
+                        </div>
+                        <div class="mn-detail-meta">
+                            <span>Danh mục: <a th:href="@{/shop(page=${1}, sortBy=${'priceHighToLow'}, categoryId=${product.getCategory().getId()}, amountGap=${'0 VND - 1.000.000 VND'})}" th:text="${product.category.getName()}"></a></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Details Table -->
+            <div style="margin-top: 48px;">
+                <h3 style="margin-bottom: 20px;">Thông tin chi tiết</h3>
+                <div class="mn-table-wrap">
+                    <table>
+                        <tbody>
+                            <tr><td style="font-weight:600; width:200px;">Mã sản phẩm</td><td th:text="${'#'+ product.id}"></td></tr>
+                            <tr><td style="font-weight:600;">Tác giả</td><td th:text="${product.author}"></td></tr>
+                            <tr><td style="font-weight:600;">Nhà xuất bản</td><td th:text="${product.publisher}"></td></tr>
+                            <tr><td style="font-weight:600;">Số lượng tồn kho</td><td th:text="${product.qty}"></td></tr>
+                            <tr><td style="font-weight:600;">Số trang</td><td th:text="${product.numberOfPages}"></td></tr>
+                            <tr><td style="font-weight:600;">Ngày xuất bản</td><td th:text="${#dates.format(product.publishedDate, 'dd-MM-yyyy')}"></td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Similar Books -->
+    <div th:if="${similarBooks != null and not #lists.isEmpty(similarBooks)}" class="mn-section" style="border-top: 1px solid var(--border);">
+        <div class="container">
+            <div class="mn-section-header"><h2>Sách <span>tương tự</span></h2></div>
+            <div class="mn-product-grid">
+                <div class="mn-card mn-product-card" th:each="book : ${similarBooks}">
+                    <div class="mn-product-img">
+                        <a th:href="@{/shop/product/__${book.id}__}"><img th:src="${book.coverImage}" alt="product image"></a>
+                        <div class="mn-product-actions">
+                            <button class="mn-action-btn" th:onclick="'addToCart(' + ${book.id} + ')'"><i class="fa fa-shopping-cart"></i></button>
+                            <button class="mn-action-btn" th:onclick="'addToWishlist(' + ${book.id} + ')'"><i class="fa fa-heart"></i></button>
+                        </div>
+                    </div>
+                    <div class="mn-product-info">
+                        <div class="mn-product-title"><a th:href="@{/shop/product/__${book.id}__}" th:text="${book.title}"></a></div>
+                        <div>
+                            <span class="mn-price-sale" th:text="${#numbers.formatDecimal(__${(book.salePrice)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+                            <span class="mn-price-original" th:text="${#numbers.formatDecimal(__${(book.originalPrice)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <input type="hidden" id="product-id" th:value="${product.id}" />
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script>
+    function addToWishlist(productId) {
+        $.ajax({ type: "POST", url: "/wishlist/add", data: { bookId: productId },
+            success: function (response) { if (response === "ok") { alert("Đã thêm vào danh sách yêu thích !") } else { alert("Bạn cần đăng nhập trước"); window.location.href = "/login"; } },
+            error: function (xhr, status, error) { alert("Đã có lỗi : " + error); }
+        });
+    }
+    let isReading = false; let speech = null; let paused = false;
+    const readButton = document.getElementById("readButton");
+    const description = document.getElementById("bookDescription").innerText;
+    function readDescription(){
+        if (!speech) { speech = new SpeechSynthesisUtterance(description); speech.lang = 'en-EN'; speech.rate = 1; }
+        if (isReading) { if (!paused) { window.speechSynthesis.pause(); paused = true; readButton.classList.remove("reading"); } else { window.speechSynthesis.resume(); paused = false; readButton.classList.add("reading"); } }
+        else { window.speechSynthesis.speak(speech); isReading = true; readButton.classList.add("reading"); }
+        speech.onend = () => { isReading = false; paused = false; readButton.classList.remove("reading"); };
+    }
+    window.addEventListener("beforeunload", () => { window.speechSynthesis.cancel(); });
+    function resetCartValue(){ $('#qty').val(0); }
+    function addToCart(productId) {
+        var qty = $('#qty').val(); var data = JSON.stringify({"productId": productId, "quantity": qty});
+        $.ajax({ type: "POST", url: "/cart/add-to-cart", contentType: "application/json", data: data,
+            success: function (data) {
+                if (data === "ok") { alert("Thêm sản phẩm vào giỏ thành công"); updateCartQuantity(); }
+                else if (data === "error"){ alert("Hiện tại không đủ hàng"); $('#qty').val(0); }
+                else { alert("Bạn cần đăng nhập trước"); window.location.href = "/login"; }
+            },
+            error: function () { alert("Đã xảy ra lỗi"); }
+        });
+    }
+    function updateCartQuantity() {
+        $.ajax({ type: "GET", url: "/cart/cart-item-count", success: function (data) { $("#cart-quantity").text(data); } });
+    }
+</script>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+</body>
+</html>

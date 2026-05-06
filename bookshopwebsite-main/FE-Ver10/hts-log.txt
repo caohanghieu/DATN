@@ -1,0 +1,34 @@
+HTTrack3.49-2+htsswf+htsjava launched on Wed, 29 Apr 2026 11:46:55 at https://shop.azelab.com/home-3-bookstore.html +*.png +*.gif +*.jpg +*.jpeg +*.css +*.js -ad.doubleclick.net/* -mime:application/foobar
+(winhttrack -qwC2%Ps2u1%s%uN0%I0p3DaK0H0%kf2A25000%f#f -F "Mozilla/4.5 (compatible; HTTrack 3.0x; Windows 98)" -%F "<!-- Mirrored from %s%s by HTTrack Website Copier/3.x [XR&CO'2014], %s -->" -%l "en, *" https://shop.azelab.com/home-3-bookstore.html -O1 "E:\Support_DoAn\CaoHoangHieu\FE-Ver10" +*.png +*.gif +*.jpg +*.jpeg +*.css +*.js -ad.doubleclick.net/* -mime:application/foobar )
+
+Information, Warnings and Errors reported for this mirror:
+note:	the hts-log.txt file, and hts-cache folder, may contain sensitive information,
+	such as username/password authentication for websites mirrored in this project
+	do not share these files/folders if you want these information to remain private
+
+11:47:31	Error: 	"Not Found" (404) at link https://shop.azelab.com/your@email.com (from https://shop.azelab.com/home-3-bookstore.html)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/cdn-cgi/l/email-protection (from https://shop.azelab.com/home-3-bookstore.html)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/bootstrap/glyphicons-halflings-regular.eot (from https://shop.azelab.com/css/bootstrap.css)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/bootstrap/glyphicons-halflings-regular.eot? (from https://shop.azelab.com/css/bootstrap.css)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/bootstrap/glyphicons-halflings-regular.woff (from https://shop.azelab.com/css/bootstrap.css)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/bootstrap/glyphicons-halflings-regular.ttf (from https://shop.azelab.com/css/bootstrap.css)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/bootstrap/glyphicons-halflings-regular.svg (from https://shop.azelab.com/css/bootstrap.css)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/images/stars-rating.png (from https://shop.azelab.com/css/style.css)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/images/stars-rating-home-v2.png (from https://shop.azelab.com/css/style.css)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/images/stars-rating-home-v4.png (from https://shop.azelab.com/css/style.css)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/images/home-2/featured/pd9.jpg (from https://shop.azelab.com/home-2-furniture.html)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/images/home-2/featured/pd10.jpg (from https://shop.azelab.com/home-2-furniture.html)
+11:48:58	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/mediaelementplayer.css (from https://shop.azelab.com/blog.html)
+11:49:08	Error: 	"Not Found" (404) at link https://shop.azelab.com/milan@gmail.com (from https://shop.azelab.com/contact.html)
+11:49:08	Error: 	"Not Found" (404) at link https://www.elevateweb.co.uk/wp-content/themes/radial/zoom/images/small/image1.png (from https://shop.azelab.com/product-page.html)
+11:49:08	Error: 	"Not Found" (404) at link https://www.elevateweb.co.uk/wp-content/themes/radial/zoom/images/large/image1.jpg (from https://shop.azelab.com/product-page.html)
+11:49:08	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/plugins/jquery-ui/images/ui-icons_222222_256x240.png (from https://shop.azelab.com/css/vendor/jquery-ui.theme.css)
+11:49:08	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/plugins/jquery-ui/images/ui-icons_ffffff_256x240.png (from https://shop.azelab.com/css/vendor/jquery-ui.theme.css)
+11:49:08	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/plugins/jquery-ui/images/ui-icons_ef8c08_256x240.png (from https://shop.azelab.com/css/vendor/jquery-ui.theme.css)
+11:49:08	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/plugins/jquery-ui/images/ui-icons_228ef1_256x240.png (from https://shop.azelab.com/css/vendor/jquery-ui.theme.css)
+11:49:08	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/plugins/jquery-ui/images/ui-icons_ffd27a_256x240.png (from https://shop.azelab.com/css/vendor/jquery-ui.theme.css)
+11:49:08	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/plugins/jquery-ui/images/ui-bg_diagonals-thick_20_666666_40x40.png (from https://shop.azelab.com/css/vendor/jquery-ui.theme.css)
+11:49:08	Error: 	"Not Found" (404) at link https://shop.azelab.com/css/plugins/jquery-ui/images/ui-bg_flat_10_000000_40x100.png (from https://shop.azelab.com/css/vendor/jquery-ui.theme.css)
+
+HTTrack Website Copier/3.49-2 mirror complete in 2 minutes 14 seconds : 315 links scanned, 291 files written (63079176 bytes overall) [59845958 bytes received at 446611 bytes/sec], 4541687 bytes transferred using HTTP compression in 94 files, ratio 20%, 28.8 requests per connection
+(23 errors, 0 warnings, 0 messages)

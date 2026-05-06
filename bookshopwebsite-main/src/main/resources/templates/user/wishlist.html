@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><title>Danh sách yêu thích</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="user/fragments/header:: header"></header>
+    <div class="mn-page-header"><div class="container"><h1>Danh sách yêu thích</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><span>Yêu thích</span></div></div></div>
+    <section class="mn-section">
+        <div class="container">
+            <div class="mn-table-wrap">
+                <table>
+                    <thead><tr><th>Ảnh</th><th>Tên sản phẩm</th><th>Đơn giá</th><th>Tình trạng</th><th></th><th></th></tr></thead>
+                    <tbody>
+                        <tr th:each="item : ${favoritesList}">
+                            <td><a th:href="@{/shop/product/__${item.id}__}"><img th:src="${item.coverImage}" alt="" style="max-width:80px; border-radius:8px;"></a></td>
+                            <td><a th:href="@{/shop/product/__${item.id}__}" th:text="${item.title}" style="color: var(--text-primary);"></a></td>
+                            <td th:text="${#numbers.formatDecimal(__${(item.salePrice)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></td>
+                            <td><span class="mn-badge mn-badge-success">Còn hàng</span></td>
+                            <td><button class="mn-btn mn-btn-primary mn-btn-sm" th:onclick="'addToCart(' + ${item.id} + ')'"><i class="fa fa-shopping-cart"></i> Thêm giỏ</button></td>
+                            <td><button th:onclick="'removeFromWishlist('+${item.id} +')'" style="color:var(--danger); background:none; border:none; font-size:18px; cursor:pointer; font-weight:700;">✕</button></td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </section>
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script>
+    function removeFromWishlist(productId) {
+        $.ajax({ type: "POST", url: "/wishlist/remove", data: { bookId: productId },
+            success: function (response) { if (response === "ok") { alert("Đã xoá khỏi danh sách yêu thích"); window.location.reload(); } else { alert("Bạn cần đăng nhập trước"); window.location.href = "/login"; } },
+            error: function (xhr, status, error) { alert("Đã có lỗi : " + error); }
+        });
+    }
+    function addToCart(productId) {
+        var data = JSON.stringify({"productId": productId, "quantity": 1});
+        $.ajax({ type: "POST", url: "/cart/add-to-cart", contentType: "application/json", data: data,
+            success: function (data) { if (data === "ok") { alert("Thêm sản phẩm vào giỏ thành công"); updateCartQuantity(); } else { alert("Bạn cần đăng nhập trước"); window.location.href = "/login"; } },
+            error: function () { alert("Đã xảy ra lỗi"); }
+        });
+    }
+    function updateCartQuantity() { $.ajax({ type: "GET", url: "/cart/cart-item-count", success: function (data) { $("#cart-quantity").text(data); } }); }
+</script>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+</body>
+</html>

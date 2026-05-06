@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><title>Thanh toán MoMo - Ann Book Store</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+    <script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+    <script>
+        $(document).ready(function () { $('#checkoutForm').on('submit', function (event) { event.preventDefault(); requestToMoMo(); }); });
+        function requestToMoMo() {
+            const fullName = document.getElementById('fullName').value; const phoneNumber = document.getElementById('phoneNumber').value;
+            const email = document.getElementById('email').value;
+            const address = document.getElementById('address').value; const amount = document.getElementById('orderTotal').innerText;
+            const numericString = amount.replace(/[^\d]/g, ''); const numericValue = parseInt(numericString, 10);
+            var data = JSON.stringify({ "fullName": fullName, "phoneNumber": phoneNumber, "email": email, "totalAmount": numericValue, "address": address });
+            $.ajax({ type: "POST", url: "/api/v1/payment/create_momo_payment", contentType: "application/json", data: data,
+                success: function (response) { if (response && response.url) { window.location.href = response.url; } else { alert("Error: Invalid response from server."); } },
+                error: function (xhr, status, error) { alert("Error performing request" + error); }
+            });
+        }
+    </script>
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+    <div class="mn-page-header"><div class="container"><h1>Thanh toán MoMo</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><a th:href="@{/cart}">Giỏ hàng</a><span>/</span><span>MoMo</span></div></div></div>
+    <section class="mn-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-6 col-12">
+                    <div class="mn-checkout-form">
+                        <h3>Chi tiết đơn hàng</h3>
+                        <form id="checkoutForm">
+                            <div class="mn-input-group"><label>Họ tên <span style="color:var(--danger)">*</span></label><input id="fullName" th:value="${orderPerson.getFullName()}" type="text"/></div>
+                            <div class="mn-input-group"><label>Số điện thoại <span style="color:var(--danger)">*</span></label><input id="phoneNumber" th:value="${orderPerson.getPhoneNumber()}" type="text"/></div>
+                            <div class="mn-input-group"><label>Email <span style="color:var(--danger)">*</span></label><input id="email" th:value="${orderPerson.getEmail()}" type="email"/></div>
+                            <div class="mn-input-group"><label>Địa chỉ giao hàng <span style="color:var(--danger)">*</span></label><textarea id="address" rows="4"></textarea></div>
+                            <button class="mn-btn mn-btn-primary" th:if="${totalCart > 0}" type="submit" style="width:100%; background-color: #a50064; border-color: #a50064;"><i class="fa fa-qrcode"></i> Đặt hàng (MoMo)</button>
+                        </form>
+                    </div>
+                </div>
+                <div class="col-lg-6 col-12" style="margin-top: 20px;">
+                    <div class="mn-order-box">
+                        <h3>Đơn hàng của bạn</h3>
+                        <ul>
+                            <li th:each="cartItem : ${cart.cartItems}" style="display:flex; justify-content:space-between;">
+                                <span><span th:text="${cartItem.title}" style="display:inline-block; max-width:180px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;"></span> × <span th:text="${cartItem.quantity}"></span></span>
+                                <span th:text="${#numbers.formatDecimal(__${(cartItem.price * cartItem.quantity)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+                            </li>
+                        </ul>
+                        <div class="mn-cart-total" style="margin-top: 16px;">
+                            <span>Tổng tiền</span>
+                            <span id="orderTotal" th:text="${#numbers.formatDecimal(__${(totalCart)}__, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+                        </div>
+                        <div style="margin-top: 16px; display: flex; flex-direction: column; gap: 8px;">
+                            <a th:href="@{/cart/checkout}" class="mn-btn mn-btn-outline" style="text-align:center;"><i class="fa fa-money"></i> Thanh toán COD</a>
+                            <a th:href="@{/cart/checkout-vnpay}" class="mn-btn mn-btn-info" style="text-align:center;"><i class="fa fa-credit-card"></i> Thanh toán VNPay</a>
+                            <a th:href="@{/cart/checkout-momo}" class="mn-btn mn-btn-primary" style="text-align:center; background-color: #a50064; border-color: #a50064;"><i class="fa fa-qrcode"></i> Thanh toán MoMo</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+</body>
+</html>

@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="utf-8"><title>Chi tiết bài viết - Ann Book Store</title>
+    <meta content="width=device-width, initial-scale=1" name="viewport">
+    <link rel="shortcut icon" th:href="@{/images/favicon.ico}">
+    <link rel="stylesheet" th:href="@{/css/user/bootstrap.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/font-awesome.min.css}">
+    <link rel="stylesheet" th:href="@{/css/user/style.css}">
+    <link rel="stylesheet" th:href="@{/css/user/custom.css}">
+    <link rel="stylesheet" th:href="@{/css/user/user-modern.css}">
+    <script src="https://cdn.jsdelivr.net/npm/sockjs-client@1.5.1/dist/sockjs.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/stompjs@2.3.3/lib/stomp.min.js"></script>
+    <style>
+        .blog-post-details img { max-width: 100%; border-radius: var(--radius); margin-bottom: 24px; }
+        .blog-post-details h2 { font-size: 28px; margin-bottom: 12px; }
+        .blog-date-categori ul { list-style: none; padding: 0; display: flex; gap: 16px; color: var(--text-muted); font-size: 14px; margin-bottom: 24px; }
+        .post_content { color: var(--text-secondary); line-height: 1.8; font-size: 15px; }
+        .post_content p { margin-bottom: 16px; }
+        .comments_area { margin-top: 48px; padding-top: 32px; border-top: 1px solid var(--border); }
+        .comments_area h3 { font-size: 20px; margin-bottom: 24px; }
+        .wn__comment { display: flex; gap: 16px; padding: 20px; background: var(--bg-glass); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 16px; }
+        .wn__comment .thumb img { width: 48px; height: 48px; border-radius: 50%; object-fit: cover; }
+        .wn__comment .content { flex: 1; }
+        .comnt__author { display: flex; gap: 12px; align-items: center; margin-bottom: 8px; font-size: 13px; color: var(--text-muted); }
+        .comnt__author span:first-child { color: var(--accent); font-weight: 600; }
+        .reply__btn a { color: var(--text-muted); font-size: 12px; }
+        .comment_respond { margin-top: 32px; }
+        .comment_respond h3 { font-size: 18px; margin-bottom: 16px; }
+        .comment_respond textarea { width: 100%; padding: 14px; border-radius: var(--radius-sm); border: 1px solid var(--border); background: var(--bg-primary); color: var(--text-primary); font-family: var(--font); font-size: 14px; resize: vertical; min-height: 120px; }
+        .comment_respond textarea:focus { border-color: var(--accent); outline: none; }
+    </style>
+</head>
+<body class="modern-theme">
+<div class="wrapper" id="wrapper">
+    <header th:replace="~{user/fragments/header :: header}"></header>
+    <div class="mn-page-header"><div class="container"><h1 th:text="${blog.title}">Bài viết</h1><div class="mn-breadcrumb"><a th:href="@{/}">Trang chủ</a><span>/</span><a th:href="@{/blogs}">Bài viết</a><span>/</span><span th:text="${blog.title}"></span></div></div></div>
+
+    <section class="mn-section">
+        <div class="container">
+            <div class="row">
+                <div class="col-lg-9 col-12">
+                    <div class="blog-details content">
+                        <article class="blog-post-details">
+                            <div class="post-thumbnail"><img th:src="${blog.thumbnail}" alt="blog images"></div>
+                            <div class="post_wrapper">
+                                <div class="post_header">
+                                    <h2 th:text="${blog.title}"></h2>
+                                    <div class="blog-date-categori"><ul><li th:text="${#dates.format(blog.createdAt, 'dd-MM-yyyy')}"></li><li><a href="#" th:text="${blog.user.getFullName()}"></a></li></ul></div>
+                                </div>
+                                <div class="post_content" th:utext="${blog.content}"></div>
+                            </div>
+                        </article>
+                        <div class="comments_area">
+                            <h3 th:text="${comments.size()} + ' comments'"></h3>
+                            <ul style="list-style:none; padding:0;" id="commentList">
+                                <li th:each="comment : ${comments}">
+                                    <div class="wn__comment" id="wn__comment">
+                                        <div class="thumb"><img th:src="@{/images/img.png}" alt="comment images"></div>
+                                        <div class="content">
+                                            <div class="comnt__author d-block d-sm-flex">
+                                                <span th:text="${comment.user.email}"></span>
+                                                <span th:text="${#dates.format(comment.createdAt, 'hh:mm, dd-MM-yyyy')}"></span>
+                                                <div class="reply__btn"><a href="#">Reply</a></div>
+                                            </div>
+                                            <p th:text="${comment.content}" style="color: var(--text-secondary); font-size: 14px;"></p>
+                                        </div>
+                                    </div>
+                                </li>
+                            </ul>
+                        </div>
+                        <div class="comment_respond" th:if="${currentUser == null}">
+                            <h3>Vui lòng đăng nhập để bình luận</h3>
+                            <a th:href="@{/login}" class="mn-btn mn-btn-primary">Đăng nhập</a>
+                        </div>
+                        <div class="comment_respond" th:if="${currentUser != null}">
+                            <h3>Để lại bình luận</h3>
+                            <form action="#">
+                                <div style="margin-bottom: 16px;"><textarea id="commentContent" placeholder="Nội dung bình luận..."></textarea></div>
+                                <a onclick="sendComment()" class="mn-btn mn-btn-primary" style="cursor: pointer;">Gửi bình luận</a>
+
+                                <script th:inline="javascript">
+                                    /*<![CDATA[*/
+                                    var blogId = [[${blog.id}]];
+                                    var userId = [[${currentUser.id}]];
+                                    /*]]>*/
+                                </script>
+                                <script>
+                                    var stompClient = null;
+                                    function connect() {
+                                        var socket = new SockJS('/ws'); stompClient = Stomp.over(socket);
+                                        stompClient.connect({}, function (frame) { console.log('Connected: ' + frame); stompClient.subscribe('/blog/comments', function (comment) { showComment(comment.body); }); },function (error) { console.log('STOMP error: ' + error); });
+                                        var textarea = document.getElementById('commentContent'); textarea.value = '';
+                                    }
+                                    function sendComment() {
+                                        if(userId !== null){ var content = document.getElementById("commentContent").value; stompClient.send("/app/comment", {}, JSON.stringify({ 'content': content, 'blogId': blogId, 'userId': userId })); document.getElementById('commentContent').value = ''; }
+                                        else { alert("Bạn cần đăng nhập trước"); window.location.href = "/login"; }
+                                    }
+                                    function showComment(foundedComment) {
+                                        var comments = document.getElementById("commentList"); var li = document.createElement("li");
+                                        var wnComment = document.createElement("div"); wnComment.classList.add("wn__comment");
+                                        var thumbDiv = document.createElement("div"); thumbDiv.classList.add("thumb");
+                                        var imgThumbDiv = document.createElement("img"); imgThumbDiv.src = "/images/img.png"; imgThumbDiv.alt = "avatar"; imgThumbDiv.style.width = "48px"; imgThumbDiv.style.height = "48px"; imgThumbDiv.style.borderRadius = "50%"; thumbDiv.appendChild(imgThumbDiv);
+                                        var comment = JSON.parse(foundedComment);
+                                        var contentDiv = document.createElement("div"); contentDiv.classList.add("content");
+                                        var authorDiv = document.createElement("div"); authorDiv.classList.add("comnt__author", "d-block", "d-sm-flex");
+                                        var emailSpan = document.createElement("span"); emailSpan.textContent = comment.user.email;
+                                        var dateSpan = document.createElement("span"); dateSpan.textContent = comment.createdAt;
+                                        var replyBtnDiv = document.createElement("div"); replyBtnDiv.classList.add("reply__btn");
+                                        var replyLink = document.createElement("a"); replyLink.href = "#"; replyLink.textContent = "Reply"; replyBtnDiv.appendChild(replyLink);
+                                        authorDiv.appendChild(emailSpan); authorDiv.appendChild(dateSpan); authorDiv.appendChild(replyBtnDiv); contentDiv.appendChild(authorDiv);
+                                        var contentP = document.createElement("p"); contentP.textContent = comment.content; contentP.style.color = "var(--text-secondary)"; contentP.style.fontSize = "14px"; contentDiv.appendChild(contentP);
+                                        wnComment.appendChild(thumbDiv); wnComment.appendChild(contentDiv); li.appendChild(wnComment);
+                                        if(comments.firstChild){ comments.insertBefore(li, comments.firstChild); } else { comments.appendChild(li); }
+                                    }
+                                    connect();
+                                </script>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-lg-3 col-12" style="margin-top: 20px;">
+                    <div class="mn-sidebar">
+                        <div class="mn-sidebar-card">
+                            <h4>Bài viết gần đây</h4>
+                            <div th:each="recentBlog : ${top6RecentBlogList}" style="display: flex; gap: 12px; margin-bottom: 16px; align-items: center;">
+                                <a th:href="@{/blogs/get/__${recentBlog.id}__}"><img th:src="${recentBlog.thumbnail}" alt="" style="width:60px; height:60px; object-fit:cover; border-radius:8px;"></a>
+                                <div>
+                                    <h5 style="font-size: 13px; margin: 0;"><a th:href="@{/blogs/get/__${recentBlog.id}__}" th:text="${recentBlog.title}" style="color: var(--text-primary);"></a></h5>
+                                    <p style="font-size: 12px; color: var(--text-muted); margin: 4px 0 0;" th:text="${#dates.format(recentBlog.getCreatedAt(), 'dd-MM-yyyy')}"></p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <footer th:replace="user/fragments/footer :: footer"></footer>
+</div>
+<script th:src="@{/js/user/vendor/jquery-3.2.1.min.js}"></script>
+<script th:src="@{/js/user/popper.min.js}"></script>
+<script th:src="@{/js/user/bootstrap.min.js}"></script>
+<script th:src="@{/js/user/plugins.js}"></script>
+<script th:src="@{/js/user/active.js}"></script>
+</body>
+</html>

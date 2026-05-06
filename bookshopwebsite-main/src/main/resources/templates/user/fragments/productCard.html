@@ -1,0 +1,24 @@
+<div class="mn-card mn-product-card" th:fragment="card(book)">
+    <div class="mn-product-img">
+        <a th:href="@{/shop/product/__${book.id}__}">
+            <img th:src="${book.coverImage}" alt="product image">
+        </a>
+        
+        <span th:if="${hotBookIds != null and hotBookIds.contains(book.id)}" class="mn-product-badge" style="background: linear-gradient(135deg, #ef4444, #dc2626);">HOT</span>
+        <span th:if="${newestBookIds != null and newestBookIds.contains(book.id) and (hotBookIds == null or !hotBookIds.contains(book.id))}" class="mn-product-badge" style="background: linear-gradient(135deg, #3b82f6, #2563eb);">NEW</span>
+        <span th:if="${(newestBookIds == null or !newestBookIds.contains(book.id)) and (hotBookIds == null or !hotBookIds.contains(book.id))}" class="mn-product-badge" style="background: linear-gradient(135deg, #f59e0b, #d97706);">FEATURE</span>
+        
+        <div class="mn-product-actions">
+            <button class="mn-action-btn" th:onclick="'addToCart(' + ${book.id} + ')'"><i class="fa fa-shopping-cart"></i></button>
+            <button class="mn-action-btn" th:onclick="'addToWishlist(' + ${book.id} + ')'"><i class="fa fa-heart"></i></button>
+            <button class="mn-action-btn" th:onclick="'openModal(event, ' + ${book.id} + ')'"><i class="fa fa-eye"></i></button>
+        </div>
+    </div>
+    <div class="mn-product-info">
+        <div class="mn-product-title"><a th:href="@{/shop/product/__${book.id}__}" th:text="${book.title}"></a></div>
+        <div>
+            <span class="mn-price-sale" th:text="${#numbers.formatDecimal(book.salePrice, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+            <span class="mn-price-original" th:text="${#numbers.formatDecimal(book.originalPrice, 0, 'POINT', 0, 'POINT')} + ' VND'"></span>
+        </div>
+    </div>
+</div>
